@@ -12,6 +12,7 @@
 * **Fixed:** `Webhook.create`, `Webhook.update` and `Product.image_upload` raised `NameError` unless `vend` was required.
 * **Fixed:** Webhook payloads are now URL-encoded, so URLs containing `&` or `+` are no longer corrupted.
 * **Changed:** Requires `hashie` 6.1 or later (was 5.x). Apps that also use `oauth2` may need to update `snaky_hash` to a version that allows hashie 6.
+* **Changed:** The old `vend-ruby-v2` gemspec and unused `lib/vend/` code moved to `deprecated/`. `require 'vend'` still works.
 
 ## 0.4.0 - OAuth Scope Support
 
