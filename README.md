@@ -408,7 +408,7 @@ Lightspeed.configure { |config| config.api_version = '2026-07' }
 Lightspeed::Product.all  # => GET /api/2026-07/products
 ```
 
-A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one.
+A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one. Paths you build yourself with `path.build(id)` use the global version.
 
 This applies to the standard actions (`all`, `find`, `create`, `update`, `destroy` and pagination) of 2.0 resources. These keep their existing paths:
 

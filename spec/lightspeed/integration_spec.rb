@@ -42,6 +42,7 @@ RSpec.describe 'Requests through the full connection' do
     {
       '{"error":"Not found"}' => 'Not found',
       '{"errors":{"name":["is required","is too short"]}}' => 'name: is required, is too short',
+      '{"error":"Invalid","fields":{"name":"Already exists"}}' => 'Invalid: name: Already exists',
       '{"errors":["first","second"]}' => 'first, second',
       '{"errors":[{"message":"bad sku"}]}' => 'bad sku',
       '["first","second"]' => '["first","second"]',
@@ -157,6 +158,13 @@ RSpec.describe 'Requests through the full connection' do
         Lightspeed::Customer.create(name: 'x')
         Lightspeed::Customer.update(1, name: 'x')
         Lightspeed::Customer.destroy(1)
+        expect(requests).to all(have_been_made.once)
+      end
+
+      it 'is used by paths built by the caller' do
+        requests = [stub_ok(:put, "#{base}/2026-07/products/1"), stub_ok(:get, "#{base}/2026-07/products")]
+        Lightspeed::Product.put(Lightspeed::Product.path.build(1), name: 'x')
+        Lightspeed::Product.get(Lightspeed::Product.path)
         expect(requests).to all(have_been_made.once)
       end
 

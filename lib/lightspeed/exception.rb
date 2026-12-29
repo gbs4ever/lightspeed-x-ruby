@@ -84,7 +84,7 @@ module Lightspeed
 
     # Builds a readable message from the usual error fields, or nil if there are none.
     def error_message(body)
-      parts = body.values_at(:error, :message, :errors).map { |value| describe_error(value) }
+      parts = body.values_at(:error, :message, :errors, :fields).map { |value| describe_error(value) }
       parts = parts.reject(&:empty?).uniq
       parts.join(': ') unless parts.empty?
     end
