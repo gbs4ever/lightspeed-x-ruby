@@ -120,7 +120,7 @@ The gem automatically handles rate limits and transient failures with exponentia
 
 Requests automatically retry on:
 - **429 Too Many Requests** (rate limiting)
-- **503 Service Unavailable** (transient failures)
+- **503 Service Unavailable** (transient failures), except for `POST` requests: the original may have been processed, so resending could create a duplicate sale. Check before retrying these yourself
 
 Configuration:
 - Max retries: 3
@@ -159,9 +159,11 @@ Available exceptions:
 - `Lightspeed::Unauthorized` (401)
 - `Lightspeed::Forbidden` (403)
 - `Lightspeed::NotFound` (404)
+- `Lightspeed::UnprocessableEntity` (422)
 - `Lightspeed::TooManyRequests` (429)
 - `Lightspeed::InternalServerError` (500)
 - `Lightspeed::ServiceUnavailable` (503)
+- `Lightspeed::ConnectionError` (no response: timeout, connection reset, DNS or TLS failure)
 - And more... (see [lib/lightspeed/exception.rb](lib/lightspeed/exception.rb))
 
 ## Available Resources
@@ -390,6 +392,22 @@ Lightspeed::Webhook.all  # => GET /api/webhooks (v0.9)
 Lightspeed::Product.find_v0_9(id)  # Use v0.9 endpoint
 ```
 
+Set `config.api_version` to use one of Lightspeed's [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) instead of 2.0:
+
+```ruby
+Lightspeed.configure { |config| config.api_version = '2026-07' }
+Lightspeed::Product.all  # => GET /api/2026-07/products
+```
+
+A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one.
+
+This applies to the standard actions (`all`, `find`, `create`, `update`, `destroy` and pagination) of 2.0 resources. These keep their existing paths:
+
+- All `Webhook` methods
+- `Product.update`, `update_inventory`, `inventory`, `image_upload` and `find_v0_9`
+- `Sale.create`, `return`, `register_sale` and `finalize_return`
+- `Customer.all_v0_9`
+
 ## Performance & Optimization
 
 This gem includes several performance optimizations:
@@ -411,6 +429,7 @@ Lightspeed.configure do |config|
   config.scopes = ["products:read", "sales:read"]  # Array or space-delimited string
 
   # Optional
+  config.api_version = '2026-07'         # Dated API version (default: 2.0)
   config.request_type = :json            # Request format (default: :json)
   # config.request_type = :url_encoded   # For webhooks
   config.adapter = :net_http_persistent  # Faraday adapter (default: Faraday.default_adapter)
