@@ -10,14 +10,18 @@ module Lightspeed
       @uri = uri
     end
 
-    def build(key = nil)
-      return uri unless key
+    # +version+ (by default the global config.api_version) replaces the 2.0 prefix.
+    # Paths without that prefix (0.9 resources, or a resource pinned to another
+    # version) are left alone.
+    def build(key = nil, version: Lightspeed.config&.api_version)
+      versioned = version ? uri.sub(%r{\A2\.0/}, "#{version}/") : uri
+      return versioned unless key
 
-      +"#{uri}/#{key}"
+      +"#{versioned}/#{key}"
     end
 
     def to_s
-      @uri
+      build
     end
   end
 
@@ -26,7 +30,7 @@ module Lightspeed
       @uri = case version
       in '0.9'
         uri
-      in '1.0' | '2.0'
+      in '1.0' | '2.0' | /\A\d{4}-\d{2}\z/
         "#{version}/#{uri}"
       else
         "2.0/#{uri}"
@@ -63,6 +67,8 @@ module Lightspeed
       end
 
       def raw_request(method, path, params = {})
+        # Copy first: callers such as each_page_v2 reuse their params, connection included
+        params = params.dup
         client = params.delete(:connection) || Lightspeed.api
         client.send(method, path.to_s, params)
       end

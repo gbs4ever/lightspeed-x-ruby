@@ -1,8 +1,18 @@
 # Release Notes
 
-## Unreleased
+## 0.5.0 - Dated API Versions and Better Errors
 
 * **`config.adapter`** — Choose the Faraday adapter for API connections, e.g. `:net_http_persistent` to reuse connections instead of paying a TCP/TLS handshake on every request. Accepts an adapter name or `[name, options]`. Defaults to `Faraday.default_adapter`, so existing configurations are unchanged.
+* **`config.api_version`** — Use a dated API version such as `2026-07` for the standard resource actions. Defaults to `2.0`. See the README for the methods it does not cover.
+* **`Lightspeed::UnprocessableEntity`** — 422 responses now raise. Previously the error body was returned as if the request had succeeded.
+* **`Lightspeed::ConnectionError`** — Timeouts, connection, DNS and TLS failures now raise this `HttpError` subclass. **Code that rescues `Faraday::Error` needs updating**; the original error is available as `#cause`.
+* **Readable error messages** — `HttpError#message` is now built from the response's error fields rather than being the raw JSON. The parsed body is still available from `#response_headers`.
+* **Changed:** `POST` requests are no longer resent after a 503, which could create duplicate sales. They are still resent after a 429.
+* **Fixed:** `auto_paginate_v2` and `each_page_v2` used a custom `connection:` for the first page only, then switched to the global connection.
+* **Fixed:** `Webhook.create`, `Webhook.update` and `Product.image_upload` raised `NameError` unless `vend` was required.
+* **Fixed:** Webhook payloads are now URL-encoded, so URLs containing `&` or `+` are no longer corrupted.
+* **Changed:** Requires `hashie` 6.1 or later (was 5.x). Apps that also use `oauth2` may need to update `snaky_hash` to a version that allows hashie 6.
+* **Changed:** The old `vend-ruby-v2` gemspec and unused `lib/vend/` code moved to `deprecated/`. `require 'vend'` still works.
 
 ## 0.4.0 - OAuth Scope Support
 

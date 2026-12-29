@@ -25,30 +25,30 @@ module Lightspeed
     module ClassMethods
       def all(params = {})
         check_scope!(:all)
-        get path.build, params
+        get versioned_path(params), params
       end
 
       def find(resource_id, params = {})
         raise ArgumentError if resource_id.nil?
         check_scope!(:find)
-        get path.build(resource_id), params
+        get versioned_path(params, resource_id), params
       end
 
       def create(params = {})
         check_scope!(:create)
-        post path.build, params
+        post versioned_path(params), params
       end
 
       def update(resource_id, params = {})
         raise ArgumentError if resource_id.nil?
         check_scope!(:update)
-        put path.build(resource_id), params
+        put versioned_path(params, resource_id), params
       end
 
       def destroy(resource_id, params = {})
         raise ArgumentError if resource_id.nil?
         check_scope!(:destroy)
-        delete path.build(resource_id), params
+        delete versioned_path(params, resource_id), params
       end
 
       def auto_paginate_v2(params = {})
@@ -61,7 +61,7 @@ module Lightspeed
       def each_page_v2(params = {})
         check_scope!(:each_page_v2)
         loop do
-          response = get(path.build, params)
+          response = get(versioned_path(params), params)
 
           data = response[:data] || []
           yield data if data.any?
@@ -73,6 +73,14 @@ module Lightspeed
 
           params = params.merge(after: version_max)
         end
+      end
+
+      private
+
+      # The connection's own api_version wins, then the global one, then the resource's default.
+      def versioned_path(params, key = nil)
+        version = Connection.api_version(params[:connection]) || Lightspeed.config&.api_version
+        path.build(key, version: version)
       end
     end
   end

@@ -11,6 +11,7 @@ module Lightspeed
     def self.build(config)
       Faraday.new(url: config.api_url) do |conn|
         conn.options[:timeout] = 120
+        conn.options[:context] = { lightspeed_api_version: config[:api_version] }
         conn.request config[:request_type] || :json
         conn.headers = HEADERS
 
@@ -22,7 +23,10 @@ module Lightspeed
                      backoff_factor: 2,
                      retry_statuses: [429, 503],
                      exceptions: [Lightspeed::TooManyRequests, Lightspeed::ServiceUnavailable],
-                     methods: %i[get post put delete],
+                     methods: %i[get put delete],
+                     # A POST may have been processed despite a 503, and resending it could
+                     # create a duplicate. A 429 was rejected, so it is safe to resend.
+                     retry_if: ->(_env, exception) { exception.is_a?(Lightspeed::TooManyRequests) },
                      retry_block: lambda { |env:, options:, retry_count:, exception:, will_retry_in:|
                        # Respect Retry-After header if present (from exception or response)
                        retry_after = if exception.respond_to?(:response_headers)
@@ -49,6 +53,11 @@ module Lightspeed
         # e.g. :net_http_persistent or [:net_http_persistent, { pool_size: 5 }]
         conn.adapter(*Array(config[:adapter] || Faraday.default_adapter))
       end
+    end
+
+    # The api_version +connection+ was built with, if any.
+    def self.api_version(connection)
+      connection&.options&.context&.dig(:lightspeed_api_version)
     end
   end
 end

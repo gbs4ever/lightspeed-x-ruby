@@ -4,7 +4,16 @@ A modern Ruby client library for the [Lightspeed Retail (X-Series/Vend) API](htt
 
 [![Ruby Version](https://img.shields.io/badge/ruby-%3E%3D%203.0.0-ruby.svg)](https://www.ruby-lang.org)
 
-This gem was entirely based on [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2) by Yurkiv Misha.
+> **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**. This fork builds on that work.
+
+## Credits
+
+**Full credit for this gem goes first to [Yurkiv Misha](https://github.com/coaxsoft/vend-ruby-v2), its original author.** Yurkiv designed and built Vend Ruby v2, and its structure is still the foundation of this library: the resource classes, the request handling and the OAuth support. Thank you, Yurkiv.
+
+Later work built on that foundation:
+
+- **James Stewart** [updated and renamed the gem](https://github.com/jystewart/lightspeed-retail-ruby) for Lightspeed Retail, adding cursor pagination, retries and OAuth scopes. This repository is forked from that version.
+- **[gbs4ever](https://github.com/gbs4ever)** maintains [this fork](https://github.com/gbs4ever/lightspeed-x-ruby), adding dated API versions, better error handling and Hashie 6 support.
 
 > **📦 Migrating from vend-ruby-v2?** This gem was previously called `vend-ruby-v2`. See [MIGRATION.md](MIGRATION.md) for upgrade instructions. Full backward compatibility is maintained in v0.3.0.
 
@@ -19,10 +28,10 @@ This gem was entirely based on [Vend Ruby v2](https://github.com/coaxsoft/vend-r
 
 ## Installation
 
-Add this line to your application's Gemfile:
+This gem is not published on RubyGems, so install it from GitHub. Add this line to your application's Gemfile:
 
 ```ruby
-gem 'lightspeed-retail-ruby'
+gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
 ```
 
 And then execute:
@@ -31,10 +40,10 @@ And then execute:
 $ bundle install
 ```
 
-Or install it yourself as:
+To get later changes:
 
 ```bash
-$ gem install lightspeed-retail-ruby
+$ bundle update lightspeed-retail-ruby
 ```
 
 ## Quick Start
@@ -120,7 +129,7 @@ The gem automatically handles rate limits and transient failures with exponentia
 
 Requests automatically retry on:
 - **429 Too Many Requests** (rate limiting)
-- **503 Service Unavailable** (transient failures)
+- **503 Service Unavailable** (transient failures), except for `POST` requests: the original may have been processed, so resending could create a duplicate sale. Check before retrying these yourself
 
 Configuration:
 - Max retries: 3
@@ -159,9 +168,11 @@ Available exceptions:
 - `Lightspeed::Unauthorized` (401)
 - `Lightspeed::Forbidden` (403)
 - `Lightspeed::NotFound` (404)
+- `Lightspeed::UnprocessableEntity` (422)
 - `Lightspeed::TooManyRequests` (429)
 - `Lightspeed::InternalServerError` (500)
 - `Lightspeed::ServiceUnavailable` (503)
+- `Lightspeed::ConnectionError` (no response: timeout, connection reset, DNS or TLS failure)
 - And more... (see [lib/lightspeed/exception.rb](lib/lightspeed/exception.rb))
 
 ## Available Resources
@@ -390,6 +401,22 @@ Lightspeed::Webhook.all  # => GET /api/webhooks (v0.9)
 Lightspeed::Product.find_v0_9(id)  # Use v0.9 endpoint
 ```
 
+Set `config.api_version` to use one of Lightspeed's [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) instead of 2.0:
+
+```ruby
+Lightspeed.configure { |config| config.api_version = '2026-07' }
+Lightspeed::Product.all  # => GET /api/2026-07/products
+```
+
+A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one. Paths you build yourself with `path.build(id)` use the global version.
+
+This applies to the standard actions (`all`, `find`, `create`, `update`, `destroy` and pagination) of 2.0 resources. These keep their existing paths:
+
+- All `Webhook` methods
+- `Product.update`, `update_inventory`, `inventory`, `image_upload` and `find_v0_9`
+- `Sale.create`, `return`, `register_sale` and `finalize_return`
+- `Customer.all_v0_9`
+
 ## Performance & Optimization
 
 This gem includes several performance optimizations:
@@ -411,6 +438,7 @@ Lightspeed.configure do |config|
   config.scopes = ["products:read", "sales:read"]  # Array or space-delimited string
 
   # Optional
+  config.api_version = '2026-07'         # Dated API version (default: 2.0)
   config.request_type = :json            # Request format (default: :json)
   # config.request_type = :url_encoded   # For webhooks
   config.adapter = :net_http_persistent  # Faraday adapter (default: Faraday.default_adapter)
@@ -448,7 +476,7 @@ bundle exec rspec
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/coaxsoft/lightspeed-retail-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
+Pull requests are welcome on GitHub at https://github.com/gbs4ever/lightspeed-x-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
 
 ## License
 

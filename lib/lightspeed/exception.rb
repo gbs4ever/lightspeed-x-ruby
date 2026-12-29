@@ -16,12 +16,17 @@ module Lightspeed
   class NotAccepted < HttpError; end
   class TimeOut < HttpError; end
   class ResourceConflict < HttpError; end
+  class UnprocessableEntity < HttpError; end
   class TooManyRequests < HttpError; end
   class InternalServerError < HttpError; end
   class BadGateway < HttpError; end
   class ServiceUnavailable < HttpError; end
   class GatewayTimeout < HttpError; end
   class BandwidthLimitExceeded < HttpError; end
+
+  # No response was received: timeout, connection reset, DNS or TLS failure.
+  # The original Faraday error is available as #cause.
+  class ConnectionError < HttpError; end
 
   class ScopeError < StandardError
     def initialize(resource_class, action, required_scope)
@@ -49,6 +54,7 @@ module Lightspeed
       406 => Lightspeed::NotAccepted,
       408 => Lightspeed::TimeOut,
       409 => Lightspeed::ResourceConflict,
+      422 => Lightspeed::UnprocessableEntity,
       429 => Lightspeed::TooManyRequests,
       500 => Lightspeed::InternalServerError,
       502 => Lightspeed::BadGateway,
@@ -59,17 +65,39 @@ module Lightspeed
 
     def throw_http_exception!(code, env)
       return unless ERRORS.keys.include? code
-      response_headers = {}
-      unless env.body.empty?
-        response_headers = begin
-          Oj.load(env.body, symbol_keys: true)
-        rescue
-          {}
-        end
-      end
+      response_headers = parse_error_body(env.body)
       retry_after = env[:response_headers]&.[]('X-Retry-After')
       response_headers[:retry_after] = retry_after.to_i if retry_after
-      raise ERRORS[code].new(response_headers), env.body
+      message = error_message(response_headers) || env.body.to_s
+      message = ERRORS[code].name if message.empty?
+      raise ERRORS[code].new(response_headers), message
+    end
+
+    private
+
+    def parse_error_body(body)
+      parsed = Oj.load(body.to_s, symbol_keys: true)
+      parsed.is_a?(Hash) ? parsed : {}
+    rescue StandardError
+      {}
+    end
+
+    # Builds a readable message from the usual error fields, or nil if there are none.
+    def error_message(body)
+      parts = body.values_at(:error, :message, :errors, :fields).map { |value| describe_error(value) }
+      parts = parts.reject(&:empty?).uniq
+      parts.join(': ') unless parts.empty?
+    end
+
+    def describe_error(value)
+      case value
+      when Hash
+        return describe_error(value[:message]) if value[:message]
+
+        value.map { |field, detail| "#{field}: #{describe_error(detail)}" }.join('; ')
+      when Array then value.map { |item| describe_error(item) }.join(', ')
+      else value.to_s
+      end
     end
   end
 end

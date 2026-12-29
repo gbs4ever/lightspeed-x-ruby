@@ -11,11 +11,11 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = '>= 3.0.0'
   spec.license = 'MIT'
 
-  spec.authors       = ['Yurkiv Misha']
+  spec.authors       = ['Yurkiv Misha', 'James Stewart', 'gbs4ever']
   spec.email         = ['m.yurkiv@coaxsoft.com']
   spec.summary       = 'Ruby client library for the Lightspeed Retail (X-Series) API'
   spec.description   = 'A modern Ruby client for the Lightspeed Retail (formerly Vend) X-Series API with automatic pagination, retry logic, and comprehensive resource coverage.'
-  spec.homepage = 'https://github.com/coaxsoft/lightspeed-retail-ruby'
+  spec.homepage = 'https://github.com/gbs4ever/lightspeed-x-ruby'
 
   spec.require_paths = ['lib']
   spec.files = Dir['README.md', 'CHANGELOG.md', 'MIGRATION.md', 'lib/**/*', '*.gemspec']
@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency 'faraday', '~> 2.13'
   spec.add_dependency 'faraday-retry', '~> 2.2'
-  spec.add_dependency 'hashie', '~> 5.0'
+  spec.add_dependency 'hashie', '~> 6.1'
   spec.add_dependency 'jwt', '~> 3.1'
   spec.add_dependency 'oauth2', '>= 2.0'
   spec.add_dependency 'oj', '>= 3.0'

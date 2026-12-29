@@ -36,7 +36,7 @@ module Lightspeed
 
     def self.image_upload(resource_id, params)
       check_scope!(:image_upload)
-      connection = params[:connection] || Vend.api
+      connection = params[:connection] || Lightspeed.api
       response = connection.post do |req|
         req.url "2.0/products/#{resource_id}/actions/image_upload"
         req.body = { image: params[:image] }
