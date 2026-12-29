@@ -1,6 +1,6 @@
 # Release Notes
 
-## Unreleased
+## 0.5.0 - Dated API Versions and Better Errors
 
 * **`config.adapter`** — Choose the Faraday adapter for API connections, e.g. `:net_http_persistent` to reuse connections instead of paying a TCP/TLS handshake on every request. Accepts an adapter name or `[name, options]`. Defaults to `Faraday.default_adapter`, so existing configurations are unchanged.
 * **`config.api_version`** — Use a dated API version such as `2026-07` for the standard resource actions. Defaults to `2.0`. See the README for the methods it does not cover.
