@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
   spec.email         = ['m.yurkiv@coaxsoft.com']
   spec.summary       = 'Ruby client library for the Lightspeed Retail (X-Series) API'
   spec.description   = 'A modern Ruby client for the Lightspeed Retail (formerly Vend) X-Series API with automatic pagination, retry logic, and comprehensive resource coverage.'
-  spec.homepage = 'https://github.com/coaxsoft/lightspeed-retail-ruby'
+  spec.homepage = 'https://github.com/gbs4ever/lightspeed-x-ruby'
 
   spec.require_paths = ['lib']
   spec.files = Dir['README.md', 'CHANGELOG.md', 'MIGRATION.md', 'lib/**/*', '*.gemspec']

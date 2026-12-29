@@ -12,7 +12,7 @@ Following Lightspeed's acquisition of Vend, the API has been rebranded as "Light
 
 ```diff
 - gem 'vend-ruby-v2'
-+ gem 'lightspeed-retail-ruby'
++ gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
 ```
 
 ### 2. Update requires
@@ -65,10 +65,10 @@ This means you can update your gem dependency immediately and migrate your code 
 
 1. Update your Gemfile:
    ```ruby
-   gem 'lightspeed-retail-ruby', '~> 0.3.0'
+   gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
    ```
 
-2. Run `bundle update vend-ruby-v2`
+2. Run `bundle install`
 
 3. Your existing code continues to work with deprecation warnings
 
@@ -200,9 +200,8 @@ The `Vend` compatibility layer will be removed in v1.0.0:
 
 ## Need Help?
 
-- 📖 [Full Documentation](https://github.com/coaxsoft/lightspeed-retail-ruby)
-- 🐛 [Report Issues](https://github.com/coaxsoft/lightspeed-retail-ruby/issues)
-- 💬 [Discussions](https://github.com/coaxsoft/lightspeed-retail-ruby/discussions)
+- 📖 [Full Documentation](https://github.com/gbs4ever/lightspeed-x-ruby)
+- 🔧 [Pull Requests](https://github.com/gbs4ever/lightspeed-x-ruby/pulls)
 
 ## Checklist
 

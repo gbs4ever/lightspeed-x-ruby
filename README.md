@@ -28,10 +28,10 @@ Later work built on that foundation:
 
 ## Installation
 
-Add this line to your application's Gemfile:
+This gem is not published on RubyGems, so install it from GitHub. Add this line to your application's Gemfile:
 
 ```ruby
-gem 'lightspeed-retail-ruby'
+gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
 ```
 
 And then execute:
@@ -40,10 +40,10 @@ And then execute:
 $ bundle install
 ```
 
-Or install it yourself as:
+To get later changes:
 
 ```bash
-$ gem install lightspeed-retail-ruby
+$ bundle update lightspeed-retail-ruby
 ```
 
 ## Quick Start
@@ -476,7 +476,7 @@ bundle exec rspec
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/coaxsoft/lightspeed-retail-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
+Pull requests are welcome on GitHub at https://github.com/gbs4ever/lightspeed-x-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
 
 ## License
 
