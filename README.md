@@ -476,7 +476,7 @@ bundle exec rspec
 
 ## Contributing
 
-Pull requests are welcome on GitHub at https://github.com/gbs4ever/lightspeed-x-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
+Bug reports and pull requests are welcome on GitHub at https://github.com/gbs4ever/lightspeed-x-ruby. Report bugs on the [Issues page](https://github.com/gbs4ever/lightspeed-x-ruby/issues). This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
 
 ## License
 
