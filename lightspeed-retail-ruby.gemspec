@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = '>= 3.0.0'
   spec.license = 'MIT'
 
-  spec.authors       = ['Yurkiv Misha']
+  spec.authors       = ['Yurkiv Misha', 'James Stewart', 'gbs4ever']
   spec.email         = ['m.yurkiv@coaxsoft.com']
   spec.summary       = 'Ruby client library for the Lightspeed Retail (X-Series) API'
   spec.description   = 'A modern Ruby client for the Lightspeed Retail (formerly Vend) X-Series API with automatic pagination, retry logic, and comprehensive resource coverage.'

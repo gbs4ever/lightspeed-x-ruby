@@ -4,7 +4,11 @@ A modern Ruby client library for the [Lightspeed Retail (X-Series/Vend) API](htt
 
 [![Ruby Version](https://img.shields.io/badge/ruby-%3E%3D%203.0.0-ruby.svg)](https://www.ruby-lang.org)
 
-This gem was entirely based on [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2) by Yurkiv Misha.
+## Credits
+
+- **Yurkiv Misha** wrote the original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2).
+- **James Stewart** [updated and renamed it](https://github.com/jystewart/lightspeed-retail-ruby) for Lightspeed Retail, adding cursor pagination, retries and OAuth scopes.
+- **[gbs4ever](https://github.com/gbs4ever)** maintains [this fork](https://github.com/gbs4ever/lightspeed-x-ruby), adding dated API versions, better error handling and Hashie 6 support.
 
 > **📦 Migrating from vend-ruby-v2?** This gem was previously called `vend-ruby-v2`. See [MIGRATION.md](MIGRATION.md) for upgrade instructions. Full backward compatibility is maintained in v0.3.0.
 
