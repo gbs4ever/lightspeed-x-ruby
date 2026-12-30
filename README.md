@@ -5,7 +5,11 @@ A Ruby client for the [Lightspeed Retail (X-Series, formerly Vend) API](https://
 [![RSpec](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml/badge.svg?branch=master)](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml)
 [![Ruby Version](https://img.shields.io/badge/ruby-%3E%3D%203.0.0-ruby.svg)](https://www.ruby-lang.org)
 
-> **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**, and this library is built on that work. See [Credits](#credits).
+> **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**, and this library is built on that work.
+>
+> See [Credits](#credits).
+
+<br>
 
 ## Installation
 
@@ -15,7 +19,11 @@ The gem is not on RubyGems, so install it from GitHub. Add this to your Gemfile,
 gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
 ```
 
-Moving from `vend-ruby-v2`? See the [migration guide](MIGRATION.md). Upgrading from an earlier version? See the [changelog](CHANGELOG.md).
+Moving from `vend-ruby-v2`? See the [migration guide](MIGRATION.md).
+
+Upgrading from an earlier version? See the [changelog](CHANGELOG.md).
+
+<br>
 
 ## Quick start
 
@@ -34,11 +42,17 @@ Lightspeed::Customer.update('customer-id', phone: '555-0100')
 Lightspeed::Customer.destroy('customer-id')
 ```
 
-Responses are hashes with symbol keys. Every resource is in [lib/lightspeed/resources](lib/lightspeed/resources/), and there are scripts in [examples](examples/).
+Responses are hashes with symbol keys.
+
+Every resource is in [lib/lightspeed/resources](lib/lightspeed/resources/), and there are scripts in [examples](examples/).
+
+<br>
 
 ## API versions
 
-Lightspeed is moving from versions like `2.0` to [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) like `2026-07`. Choose one with `config.api_version`.
+Lightspeed is moving from versions like `2.0` to [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) like `2026-07`.
+
+Choose one with `config.api_version`.
 
 > **Setting `api_version` does not change every call.** Some methods have a fixed path and keep using the older API.
 
@@ -60,11 +74,15 @@ With `config.api_version = '2026-07'`:
 | `Customer.all_v0_9` | ❌ No | `/api/customers` (0.9) |
 | All `Webhook` methods | ❌ No | `/api/webhooks` (0.9) |
 
-These are not switched automatically because the dated API can need a different HTTP method, path or data for the same task. To update a product through the dated API, call `put` with a built path:
+These are not switched automatically because the dated API can need a different HTTP method, path or data for the same task.
+
+To update a product through the dated API, call `put` with a built path:
 
 ```ruby
 Lightspeed::Product.put(Lightspeed::Product.path.build('product-id'), common: { name: 'New name' })
 ```
+
+<br>
 
 ## Pagination
 
@@ -81,6 +99,8 @@ Lightspeed::Customer.auto_paginate_v2
 ```
 
 Both accept the same filters as `all`, such as `deleted: true`.
+
+<br>
 
 ## Errors and retries
 
@@ -105,13 +125,21 @@ end
 | `InternalServerError`, `ServiceUnavailable` | 500, 503 |
 | `ConnectionError` | No response: timeout, dropped connection, DNS or TLS failure |
 
-All of them inherit from `Lightspeed::HttpError`. The rest are in [exception.rb](lib/lightspeed/exception.rb).
+All of them inherit from `Lightspeed::HttpError`.
 
-Requests are retried up to 3 times after a 429 or 503, waiting as long as the `Retry-After` header asks. **A `POST` is not retried after a 503**, because it may have gone through and a second one could create a duplicate sale. Check before you resend it.
+The rest are in [exception.rb](lib/lightspeed/exception.rb).
+
+Requests are retried up to 3 times after a 429 or 503, waiting as long as the `Retry-After` header asks.
+
+**A `POST` is not retried after a 503**, because it may have gone through and a second one could create a duplicate sale. Check before you resend it.
+
+<br>
 
 ## Multiple stores and threads
 
-`Lightspeed.configure` sets one global connection. For more than one store, or in threaded code, build a connection for each store or thread and pass it to the call:
+`Lightspeed.configure` sets one global connection.
+
+For more than one store, or in threaded code, build a connection for each store or thread and pass it to the call:
 
 ```ruby
 connection = Lightspeed::Connection.build(
@@ -124,6 +152,8 @@ Lightspeed::Sale.auto_paginate_v2(connection: connection)
 
 Without its own `api_version`, a connection uses the global one.
 
+<br>
+
 ## OAuth and scopes
 
 ```ruby
@@ -135,7 +165,13 @@ token = auth.token_from_code('code-from-callback')
 token = auth.refresh_token(token.token, token.refresh_token) # save the new refresh token each time
 ```
 
-Lightspeed requires scopes for OAuth connections. If you also list them in `config.scopes`, the gem raises `Lightspeed::ScopeError` before sending a request that needs one you left out. See [scopes by resource](docs/scopes.md).
+Lightspeed requires scopes for OAuth connections.
+
+If you also list them in `config.scopes`, the gem raises `Lightspeed::ScopeError` before sending a request that needs one you left out.
+
+See [scopes by resource](docs/scopes.md).
+
+<br>
 
 ## Configuration
 
@@ -149,6 +185,8 @@ Lightspeed requires scopes for OAuth connections. If you also list them in `conf
 
 Requests time out after 120 seconds.
 
+<br>
+
 ## Development
 
 ```bash
@@ -157,16 +195,26 @@ bundle exec rspec    # run the tests; coverage goes to coverage/index.html
 bin/console          # try the gem in IRB
 ```
 
-[Bug reports](https://github.com/gbs4ever/lightspeed-x-ruby/issues) and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+[Bug reports](https://github.com/gbs4ever/lightspeed-x-ruby/issues) and pull requests are welcome.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+<br>
 
 ## Credits
 
-**Full credit goes first to [Yurkiv Misha](https://github.com/coaxsoft/vend-ruby-v2), who created the original gem.** Yurkiv designed and built Vend Ruby v2, and its structure is still the foundation of this library: the resource classes, the request handling and the OAuth support. Thank you, Yurkiv.
+**Full credit goes first to [Yurkiv Misha](https://github.com/coaxsoft/vend-ruby-v2), who created the original gem.**
+
+Yurkiv designed and built Vend Ruby v2, and its structure is still the foundation of this library: the resource classes, the request handling and the OAuth support.
+
+Thank you, Yurkiv.
 
 Later work built on that foundation:
 
 - **James Stewart** [updated and renamed the gem](https://github.com/jystewart/lightspeed-retail-ruby) for Lightspeed Retail, adding cursor pagination, retries and OAuth scopes. This repository is forked from that version.
 - **[gbs4ever](https://github.com/gbs4ever)** maintains [this fork](https://github.com/gbs4ever/lightspeed-x-ruby), adding dated API versions, better error handling and Hashie 6 support.
+
+<br>
 
 ## License
 
