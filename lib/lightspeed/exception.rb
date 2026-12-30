@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'time'
+
 module Lightspeed
   class HttpError < StandardError
     attr_accessor :response_headers
@@ -66,14 +68,24 @@ module Lightspeed
     def throw_http_exception!(code, env)
       return unless ERRORS.keys.include? code
       response_headers = parse_error_body(env.body)
-      retry_after = env[:response_headers]&.[]('X-Retry-After')
-      response_headers[:retry_after] = retry_after.to_i if retry_after
+      retry_after = retry_after_seconds(env[:response_headers])
+      response_headers[:retry_after] = retry_after if retry_after
       message = error_message(response_headers) || env.body.to_s
       message = ERRORS[code].name if message.empty?
       raise ERRORS[code].new(response_headers), message
     end
 
     private
+
+    # Retry-After is a number of seconds or an HTTP date. Returns whole seconds, or nil.
+    def retry_after_seconds(headers)
+      value = headers&.[]('Retry-After') || headers&.[]('X-Retry-After')
+      return unless value
+
+      Integer(value, exception: false) || [(Time.httpdate(value) - Time.now).ceil, 0].max
+    rescue ArgumentError
+      nil
+    end
 
     def parse_error_body(body)
       parsed = Oj.load(body.to_s, symbol_keys: true)
