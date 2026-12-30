@@ -2,16 +2,21 @@ name: RSpec
 
 on:
   push:
-    branches: ["**"]
+    branches: [master]
   pull_request:
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false # show the result for every Ruby, even if one fails
       matrix:
-        ruby-version: ["3.0", "3.1", "3.2", "3.3", "3.4", "4.0.3"]
+        ruby-version: ["3.0", "3.1", "3.2", "3.3", "3.4", "4.0"]
 
     steps:
       - uses: actions/checkout@v6
