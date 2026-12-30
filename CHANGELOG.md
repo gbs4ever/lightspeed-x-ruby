@@ -1,5 +1,19 @@
 # Release Notes
 
+## 0.6.0 - Lightspeed's New Dated API
+
+The gem has been upgraded to work with Lightspeed's new dated API, such as `2026-07`. Turn it on with one setting:
+
+```ruby
+Lightspeed.configure { |config| config.api_version = '2026-07' }
+```
+
+* **Uses the new API:** `all`, `find`, `create`, `update`, `destroy` and pagination, on every resource except those listed below.
+* **Still uses the older API:** all `Webhook` methods, `Product.update`, `update_inventory`, `inventory`, `image_upload` and `find_v0_9`, `Sale.create`, `return`, `register_sale` and `finalize_return`, and `Customer.all_v0_9`. See [API versions](README.md#api-versions) in the README.
+* **Default:** still `2.0`, so apps that do not set `api_version` are not affected.
+
+The setting was added in 0.5.0. There are no code changes since then, so upgrading from 0.5.0 needs no changes in your app.
+
 ## 0.5.0 - Dated API Versions and Better Errors
 
 * **`config.adapter`** — Choose the Faraday adapter for API connections, e.g. `:net_http_persistent` to reuse connections instead of paying a TCP/TLS handshake on every request. Accepts an adapter name or `[name, options]`. Defaults to `Faraday.default_adapter`, so existing configurations are unchanged.
