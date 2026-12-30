@@ -2,6 +2,7 @@
 
 A modern Ruby client library for the [Lightspeed Retail (X-Series/Vend) API](https://x-series-api.lightspeedhq.com/).
 
+[![RSpec](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml/badge.svg?branch=master)](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml)
 [![Ruby Version](https://img.shields.io/badge/ruby-%3E%3D%203.0.0-ruby.svg)](https://www.ruby-lang.org)
 
 > **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**. This fork builds on that work.
