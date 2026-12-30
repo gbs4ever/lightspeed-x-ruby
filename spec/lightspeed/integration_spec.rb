@@ -142,6 +142,23 @@ RSpec.describe 'Requests through the full connection' do
       expect(request).to have_been_made
     end
 
+    [nil, '', ' '].each do |blank|
+      it "treats #{blank.inspect} as not set" do
+        configure(api_version: blank)
+        requests = [stub_ok(:get, "#{base}/2.0/products"), stub_ok(:get, "#{base}/2.0/products/1")]
+        Lightspeed::Product.all
+        Lightspeed::Product.get(Lightspeed::Product.path.build(1))
+        expect(requests).to all(have_been_made.once)
+      end
+    end
+
+    it "falls back to the global version when a custom connection's is blank" do
+      configure(api_version: '2026-07')
+      request = stub_ok(:get, "#{other_base}/2026-07/products")
+      Lightspeed::Product.all(connection: other_connection(api_version: ''))
+      expect(request).to have_been_made
+    end
+
     context 'when set to a dated version' do
       before { configure(api_version: '2026-07') }
 

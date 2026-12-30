@@ -79,7 +79,7 @@ module Lightspeed
 
       # The connection's own api_version wins, then the global one, then the resource's default.
       def versioned_path(params, key = nil)
-        version = Connection.api_version(params[:connection]) || Lightspeed.config&.api_version
+        version = Connection.api_version(params[:connection]) || Connection.configured_version(Lightspeed.config)
         path.build(key, version: version)
       end
     end

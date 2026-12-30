@@ -11,6 +11,7 @@
 * **Fixed:** `auto_paginate_v2` and `each_page_v2` used a custom `connection:` for the first page only, then switched to the global connection.
 * **Fixed:** `Webhook.create`, `Webhook.update` and `Product.image_upload` raised `NameError` unless `vend` was required.
 * **Fixed:** Webhook payloads are now URL-encoded, so URLs containing `&` or `+` are no longer corrupted.
+* **Fixed:** A blank `config.api_version`, such as an empty environment variable, is treated as not set.
 * **Changed:** Requires `hashie` 6.1 or later (was 5.x). Apps that also use `oauth2` may need to update `snaky_hash` to a version that allows hashie 6.
 * **Changed:** The old `vend-ruby-v2` gemspec and unused `lib/vend/` code moved to `deprecated/`. `require 'vend'` still works.
 
