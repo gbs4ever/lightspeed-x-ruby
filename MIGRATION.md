@@ -201,6 +201,7 @@ The `Vend` compatibility layer will be removed in v1.0.0:
 ## Need Help?
 
 - 📖 [Full Documentation](https://github.com/gbs4ever/lightspeed-x-ruby)
+- 🐛 [Report Issues](https://github.com/gbs4ever/lightspeed-x-ruby/issues)
 - 🔧 [Pull Requests](https://github.com/gbs4ever/lightspeed-x-ruby/pulls)
 
 ## Checklist
