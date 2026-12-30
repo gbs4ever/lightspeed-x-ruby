@@ -185,7 +185,7 @@ All standard Lightspeed Retail API v2.0 resources are supported:
 Lightspeed::Product.all
 Lightspeed::Product.find(id)
 Lightspeed::Product.create(params)
-Lightspeed::Product.update(id, params)
+Lightspeed::Product.update(params)  # v0.9 endpoint, see API Versioning
 
 # Customers
 Lightspeed::Customer.all
@@ -411,12 +411,33 @@ Lightspeed::Product.all  # => GET /api/2026-07/products
 
 A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one. Paths you build yourself with `path.build(id)` use the global version.
 
-This applies to the standard actions (`all`, `find`, `create`, `update`, `destroy` and pagination) of 2.0 resources. These keep their existing paths:
+#### What `api_version` changes
 
-- All `Webhook` methods
-- `Product.update`, `update_inventory`, `inventory`, `image_upload` and `find_v0_9`
-- `Sale.create`, `return`, `register_sale` and `finalize_return`
-- `Customer.all_v0_9`
+> **Setting `api_version` does not change every call.** It applies to the standard actions. Methods with a fixed path keep using the older API.
+
+With `config.api_version = '2026-07'`:
+
+| Call | Uses `api_version`? | Path |
+|---|---|---|
+| `all`, `find`, `create`, `update`, `destroy`, `auto_paginate_v2`, `each_page_v2` on every resource not listed below | ✅ Yes | `/api/2026-07/...` |
+| `Product.all`, `find`, `create`, `destroy` and pagination | ✅ Yes | `/api/2026-07/products` |
+| `Sale.all`, `find`, `update`, `destroy` and pagination | ✅ Yes | `/api/2026-07/sales` |
+| Paths you build with `path.build(id)`, except on `Webhook` | ✅ Yes | `/api/2026-07/...` |
+| `Product.inventory` | ❌ No | `/api/2.0/products/{id}/inventory` |
+| `Product.image_upload` | ❌ No | `/api/2.0/products/{id}/actions/image_upload` |
+| `Product.update`, `update_inventory` | ❌ No | `/api/products` (0.9) |
+| `Product.find_v0_9` | ❌ No | `/api/products/{id}` (0.9) |
+| `Sale.return` | ❌ No | `/api/2.0/sales/{id}/actions/return` |
+| `Sale.create`, `finalize_return` | ❌ No | `/api/register_sales` (0.9) |
+| `Sale.register_sale` | ❌ No | `/api/register_sales/{id}` (0.9) |
+| `Customer.all_v0_9` | ❌ No | `/api/customers` (0.9) |
+| All `Webhook` methods | ❌ No | `/api/webhooks` (0.9) |
+
+These are not switched automatically because the dated API can need a different HTTP method, path or data for the same task. To update a product through the dated API, call `put` with a built path:
+
+```ruby
+Lightspeed::Product.put(Lightspeed::Product.path.build(id), params)  # => PUT /api/2026-07/products/{id}
+```
 
 ## Performance & Optimization
 
