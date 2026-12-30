@@ -109,6 +109,34 @@ RSpec.describe 'Requests through the full connection' do
     end
   end
 
+  describe 'Retry-After' do
+    def rate_limited(value)
+      allow_any_instance_of(Faraday::Retry::Middleware).to receive(:sleep)
+      stub_request(:get, "#{base}/2.0/products").to_return(status: 429, headers: { 'Retry-After' => value }, body: '{}')
+      Lightspeed::Product.all
+    rescue Lightspeed::TooManyRequests => e
+      e.response_headers[:retry_after]
+    end
+
+    it 'is available in seconds on the error' do
+      expect(rate_limited('30')).to eq(30)
+      expect(rate_limited((Time.now + 60).httpdate)).to be_between(58, 60)
+      expect(rate_limited((Time.now - 60).httpdate)).to eq(0)
+      expect(rate_limited('soon')).to be_nil
+    end
+
+    it 'is waited for once per retry' do
+      waits = []
+      allow_any_instance_of(Faraday::Retry::Middleware).to receive(:sleep) { |_, seconds| waits << seconds }
+      expect(Lightspeed::Connection).not_to receive(:sleep)
+      stub_request(:get, "#{base}/2.0/products")
+        .to_return({ status: 429, headers: { 'Retry-After' => '30' }, body: '{}' }, { body: '{"data":[]}' })
+
+      Lightspeed::Product.all
+      expect(waits).to eq([30.0])
+    end
+  end
+
   describe "without require 'vend'" do
     it 'creates a webhook with an encoded payload' do
       data = { url: 'https://example.com/hook?a=1&b=2+3', type: 'product.update' }
