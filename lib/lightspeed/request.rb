@@ -13,7 +13,7 @@ module Lightspeed
     # +version+ (by default the global config.api_version) replaces the 2.0 prefix.
     # Paths without that prefix (0.9 resources, or a resource pinned to another
     # version) are left alone.
-    def build(key = nil, version: Lightspeed.config&.api_version)
+    def build(key = nil, version: Connection.configured_version(Lightspeed.config))
       versioned = version ? uri.sub(%r{\A2\.0/}, "#{version}/") : uri
       return versioned unless key
 

@@ -11,7 +11,7 @@ module Lightspeed
     def self.build(config)
       Faraday.new(url: config.api_url) do |conn|
         conn.options[:timeout] = 120
-        conn.options[:context] = { lightspeed_api_version: config[:api_version] }
+        conn.options[:context] = { lightspeed_api_version: configured_version(config) }
         conn.request config[:request_type] || :json
         conn.headers = HEADERS
 
@@ -53,6 +53,12 @@ module Lightspeed
         # e.g. :net_http_persistent or [:net_http_persistent, { pool_size: 5 }]
         conn.adapter(*Array(config[:adapter] || Faraday.default_adapter))
       end
+    end
+
+    # The api_version set in +config+, or nil if it is missing or blank (such as an empty ENV value).
+    def self.configured_version(config)
+      version = config&.api_version.to_s.strip
+      version unless version.empty?
     end
 
     # The api_version +connection+ was built with, if any.

@@ -1,8 +1,12 @@
+# WARNING: this creates, updates and deletes a customer in the store it connects to.
+# Use a test store.
+
 require 'lightspeed'
 
 Lightspeed.configure do |config|
   config.domain_prefix = ENV['LIGHTSPEED_DOMAIN_PREFIX']
   config.access_token = ENV['LIGHTSPEED_ACCESS_TOKEN']
+  config.api_version = '2026-07'
 end
 
 # List customers
@@ -11,7 +15,7 @@ puts customers
 
 # Get a Customer
 customer = customers[:data].first
-puts Lightspeed::Customer.find(customer[:id])
+puts Lightspeed::Customer.find(customer[:id]) if customer
 
 # Create a Customer
 customer = Lightspeed::Customer.create(first_name: 'Test', last_name: 'Test')[:data]
