@@ -1,419 +1,46 @@
-# Lightspeed Retail Ruby SDK
+# Lightspeed Retail Ruby
 
-A modern Ruby client library for the [Lightspeed Retail (X-Series/Vend) API](https://x-series-api.lightspeedhq.com/).
+A Ruby client for the [Lightspeed Retail (X-Series, formerly Vend) API](https://x-series-api.lightspeedhq.com/).
 
 [![RSpec](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml/badge.svg?branch=master)](https://github.com/gbs4ever/lightspeed-x-ruby/actions/workflows/rspec.yml)
 [![Ruby Version](https://img.shields.io/badge/ruby-%3E%3D%203.0.0-ruby.svg)](https://www.ruby-lang.org)
 
-> **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**. This fork builds on that work.
-
-## Credits
-
-**Full credit for this gem goes first to [Yurkiv Misha](https://github.com/coaxsoft/vend-ruby-v2), its original author.** Yurkiv designed and built Vend Ruby v2, and its structure is still the foundation of this library: the resource classes, the request handling and the OAuth support. Thank you, Yurkiv.
-
-Later work built on that foundation:
-
-- **James Stewart** [updated and renamed the gem](https://github.com/jystewart/lightspeed-retail-ruby) for Lightspeed Retail, adding cursor pagination, retries and OAuth scopes. This repository is forked from that version.
-- **[gbs4ever](https://github.com/gbs4ever)** maintains [this fork](https://github.com/gbs4ever/lightspeed-x-ruby), adding dated API versions, better error handling and Hashie 6 support.
-
-> **📦 Migrating from vend-ruby-v2?** This gem was previously called `vend-ruby-v2`. See [MIGRATION.md](MIGRATION.md) for upgrade instructions. Full backward compatibility is maintained in v0.3.0.
-
-## Features
-
-- ✅ **Automatic Pagination** - Efficiently handle large datasets with cursor-based pagination
-- ✅ **Automatic Retry Logic** - Built-in handling for rate limits and transient failures
-- ✅ **OAuth Scope Support** - Declare required scopes on resources; get early, clear errors for missing scopes
-- ✅ **Modern Ruby 3+** - Leverages latest Ruby features and idioms
-- ✅ **Thread-Safe** - Support for concurrent API requests
-- ✅ **Comprehensive** - Full coverage of Lightspeed Retail API v2.0 resources
+> **This is a fork.** The original gem, [Vend Ruby v2](https://github.com/coaxsoft/vend-ruby-v2), was created by **Yurkiv Misha**, and this library is built on that work. See [Credits](#credits).
 
 ## Installation
 
-This gem is not published on RubyGems, so install it from GitHub. Add this line to your application's Gemfile:
+The gem is not on RubyGems, so install it from GitHub. Add this to your Gemfile, then run `bundle install`:
 
 ```ruby
 gem 'lightspeed-retail-ruby', github: 'gbs4ever/lightspeed-x-ruby', require: 'lightspeed'
 ```
 
-And then execute:
+Moving from `vend-ruby-v2`? See the [migration guide](MIGRATION.md). Upgrading from an earlier version? See the [changelog](CHANGELOG.md).
 
-```bash
-$ bundle install
-```
-
-To get later changes:
-
-```bash
-$ bundle update lightspeed-retail-ruby
-```
-
-## Quick Start
-
-```ruby
-# Configure the client
-Lightspeed.configure do |config|
-  config.domain_prefix = ENV['LIGHTSPEED_DOMAIN_PREFIX']  # Your store name
-  config.access_token = ENV['LIGHTSPEED_ACCESS_TOKEN']    # OAuth token
-  config.scopes = ["products:read", "sales:read"]         # OAuth scopes (recommended)
-end
-
-# Fetch a single page of products
-products = Lightspeed::Product.all
-# => {:data=>[{:id=>"...", :name=>"Product 1", ...}], :version=>{:min=>1, :max=>100}}
-
-# Fetch all products automatically (handles pagination)
-all_products = Lightspeed::Product.auto_paginate_v2
-# => [{:id=>"...", :name=>"Product 1"}, {:id=>"...", :name=>"Product 2"}, ...]
-
-# Fetch a specific product
-product = Lightspeed::Product.find("product-id-here")
-# => {:data=>{:id=>"...", :name=>"Product 1", ...}}
-```
-
-## Pagination
-
-The gem provides powerful pagination support for v2.0 API endpoints that prevents memory issues when working with large datasets.
-
-### Automatic Pagination
-
-Automatically fetch all pages and return a flat array:
-
-```ruby
-# Fetch all products across all pages
-all_products = Lightspeed::Product.auto_paginate_v2
-# => [{...}, {...}, ...] (all products)
-
-# With filters
-deleted_products = Lightspeed::Product.auto_paginate_v2(deleted: true)
-
-# Works with all v2.0 resources
-all_customers = Lightspeed::Customer.auto_paginate_v2
-all_sales = Lightspeed::Sale.auto_paginate_v2
-```
-
-### Manual Pagination (Memory Efficient)
-
-Process pages one at a time for better memory efficiency:
-
-```ruby
-Lightspeed::Product.each_page_v2 do |products|
-  products.each do |product|
-    puts "Processing: #{product[:name]}"
-    # Process each product without loading everything into memory
-  end
-end
-
-# With filters
-Lightspeed::Product.each_page_v2(deleted: true) do |products|
-  # Process deleted products page by page
-end
-```
-
-### Single Page (Default Behavior)
-
-For backward compatibility, `.all` returns only the first page:
-
-```ruby
-response = Lightspeed::Product.all
-products = response[:data]          # First page of products
-version = response[:version][:max]  # Cursor for next page
-
-# Manual pagination
-next_page = Lightspeed::Product.all(after: version)
-```
-
-## Error Handling & Retry Logic
-
-The gem automatically handles rate limits and transient failures with exponential backoff.
-
-### Automatic Retry
-
-Requests automatically retry on:
-- **429 Too Many Requests** (rate limiting)
-- **503 Service Unavailable** (transient failures), except for `POST` requests: the original may have been processed, so resending could create a duplicate sale. Check before retrying these yourself
-
-Configuration:
-- Max retries: 3
-- Backoff: 0.5s → 1s → 2s (with randomization)
-- Respects `Retry-After` header from API
-
-```ruby
-# This will automatically retry if rate limited
-products = Lightspeed::Product.auto_paginate_v2
-
-# No additional code needed - retry happens automatically!
-```
-
-### Exception Handling
-
-All API errors raise specific exceptions:
-
-```ruby
-begin
-  product = Lightspeed::Product.find("invalid-id")
-rescue Lightspeed::NotFound => e
-  puts "Product not found"
-rescue Lightspeed::TooManyRequests => e
-  # Already retried 3 times, still rate limited
-  puts "Rate limit exceeded, retry after: #{e.response_headers[:retry_after]}"
-rescue Lightspeed::Unauthorized => e
-  puts "Invalid access token"
-rescue Lightspeed::HttpError => e
-  # Catch-all for any HTTP error
-  puts "API error: #{e.message}"
-end
-```
-
-Available exceptions:
-- `Lightspeed::BadRequest` (400)
-- `Lightspeed::Unauthorized` (401)
-- `Lightspeed::Forbidden` (403)
-- `Lightspeed::NotFound` (404)
-- `Lightspeed::UnprocessableEntity` (422)
-- `Lightspeed::TooManyRequests` (429)
-- `Lightspeed::InternalServerError` (500)
-- `Lightspeed::ServiceUnavailable` (503)
-- `Lightspeed::ConnectionError` (no response: timeout, connection reset, DNS or TLS failure)
-- And more... (see [lib/lightspeed/exception.rb](lib/lightspeed/exception.rb))
-
-## Available Resources
-
-All standard Lightspeed Retail API v2.0 resources are supported:
-
-```ruby
-# Products
-Lightspeed::Product.all
-Lightspeed::Product.find(id)
-Lightspeed::Product.create(params)
-Lightspeed::Product.update(params)  # v0.9 endpoint, see API Versioning
-
-# Customers
-Lightspeed::Customer.all
-Lightspeed::Customer.find(id)
-
-# Sales
-Lightspeed::Sale.all
-Lightspeed::Sale.find(id)
-Lightspeed::Sale.create(params)
-
-# Other resources
-Lightspeed::Brand
-Lightspeed::Consignment
-Lightspeed::CustomerGroup
-Lightspeed::Inventory
-Lightspeed::Outlet
-Lightspeed::PaymentType
-Lightspeed::PriceBook
-Lightspeed::Register
-Lightspeed::Supplier
-Lightspeed::Tax
-Lightspeed::User
-# ... and more
-```
-
-See [lib/lightspeed/resources/](lib/lightspeed/resources/) for the complete list.
-
-## Thread Safety
-
-### Simple Usage (Not Thread-Safe)
-
-For single-threaded applications or CLIs:
+## Quick start
 
 ```ruby
 Lightspeed.configure do |config|
-  config.domain_prefix = 'your-store'
-  config.access_token = 'your-token'
+  config.domain_prefix = ENV['LIGHTSPEED_DOMAIN_PREFIX'] # "your-store" in your-store.retail.lightspeed.app
+  config.access_token  = ENV['LIGHTSPEED_ACCESS_TOKEN']
+  config.api_version   = '2026-07'                       # default: 2.0
 end
 
-# Use resources normally
-products = Lightspeed::Product.all
+Lightspeed::Product.all                       # first page: { data: [...], version: { min:, max: } }
+Lightspeed::Product.find('product-id')        # { data: { id:, name:, ... } }
+
+Lightspeed::Customer.create(first_name: 'Ada')
+Lightspeed::Customer.update('customer-id', phone: '555-0100')
+Lightspeed::Customer.destroy('customer-id')
 ```
 
-### Thread-Safe Usage
+Responses are hashes with symbol keys. Every resource is in [lib/lightspeed/resources](lib/lightspeed/resources/), and there are scripts in [examples](examples/).
 
-For multi-threaded applications, create separate connections per thread:
+## API versions
 
-```ruby
-# Create a connection
-config = Lightspeed::Config.new(
-  domain_prefix: ENV['LIGHTSPEED_DOMAIN_PREFIX'],
-  access_token: ENV['LIGHTSPEED_ACCESS_TOKEN']
-)
-connection = Lightspeed::Connection.build(config)
+Lightspeed is moving from versions like `2.0` to [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) like `2026-07`. Choose one with `config.api_version`.
 
-# Pass connection to requests
-products = Lightspeed::Product.all(connection: connection)
-customer = Lightspeed::Customer.find(id, connection: connection)
-
-# Example: Thread pool
-connections = ThreadLocal.new do
-  Lightspeed::Connection.build(Lightspeed::Config.new(
-    domain_prefix: ENV['LIGHTSPEED_DOMAIN_PREFIX'],
-    access_token: ENV['LIGHTSPEED_ACCESS_TOKEN']
-  ))
-end
-
-threads = 10.times.map do |i|
-  Thread.new do
-    conn = connections.value
-    Lightspeed::Product.all(connection: conn)
-  end
-end
-
-threads.each(&:join)
-```
-
-## OAuth2 Authentication
-
-```ruby
-# Initialize OAuth2 client
-auth = Lightspeed::Oauth2::AuthCode.new(
-  'your-store',           # domain prefix
-  'your-client-id',       # OAuth client ID
-  'your-client-secret',   # OAuth client secret
-  'your-redirect-uri'     # OAuth redirect URI
-)
-
-# Get authorization URL — scopes are required from 1 June 2026
-# Option 1: pass scopes explicitly
-auth_url = auth.authorize_url(scopes: ["products:read", "sales:read", "customers:read"])
-
-# Option 2: configure scopes globally and they'll be picked up automatically
-Lightspeed.configure { |c| c.scopes = ["products:read", "sales:read"] }
-auth_url = auth.authorize_url  # scope parameter included automatically
-
-# Exchange authorization code for token
-token = auth.token_from_code(params[:code])
-access_token = token.token
-refresh_token = token.refresh_token
-
-# Refresh an expired token
-new_token = auth.refresh_token(access_token, refresh_token)
-```
-
-## OAuth Scopes
-
-Lightspeed requires the `scope` parameter in all OAuth authorization requests from **1 June 2026**. This gem provides full scope support including early detection of scope mismatches before an API call is made.
-
-### Configuring Scopes
-
-Declare the scopes your application needs in `Lightspeed.configure`. Use only the scopes you actually need:
-
-```ruby
-Lightspeed.configure do |config|
-  config.domain_prefix = 'your-store'
-  config.access_token  = 'your-token'
-  config.scopes = [
-    "products:read",
-    "sales:read",
-    "customers:read",
-    "customers:write"
-  ]
-end
-```
-
-Scopes can also be passed as a space-delimited string: `config.scopes = "products:read sales:read"`.
-
-### Scope Checking
-
-When scopes are configured, calling a resource method that requires a scope not in the configured list raises `Lightspeed::ScopeError` immediately — before any HTTP request is made:
-
-```ruby
-Lightspeed.configure do |config|
-  config.scopes = ["products:read"]  # no sales scope
-end
-
-Lightspeed::Sale.all
-# => Lightspeed::ScopeError: Lightspeed::Sale.all requires OAuth scope 'sales:read'.
-#    Add it to your Lightspeed.configure block: config.scopes = ["sales:read"]
-```
-
-If no scopes are configured the check is skipped entirely, so existing code continues to work without changes.
-
-### Querying Required Scopes
-
-Use `.scope_required` to inspect what scope a particular action requires — useful when assembling your authorization URL:
-
-```ruby
-Lightspeed::Sale.scope_required(:all)     #=> "sales:read"
-Lightspeed::Sale.scope_required(:create)  #=> "sales:write"
-Lightspeed::Sale.scope_required(:return)  #=> "sales:write"
-
-Lightspeed::Product.scope_required(:find)      #=> "products:read"
-Lightspeed::Product.scope_required(:inventory) #=> "inventory:read"
-
-# Some resources require any one of several write scopes
-Lightspeed::Consignment.scope_required(:create)
-#=> ["consignments:write:inventory_count",
-#    "consignments:write:stock_order",
-#    "consignments:write:stock_transfer"]
-```
-
-### Available Scopes
-
-| Resource | Read scope | Write scope(s) |
-|---|---|---|
-| Brand, Tag, ProductType, ProductImage | `products:read` | `products:write` |
-| Consignment | `consignments:read` | `consignments:write:inventory_count` / `consignments:write:stock_order` / `consignments:write:stock_transfer` |
-| Customer, CustomerGroup | `customers:read` | `customers:write` |
-| Inventory | `inventory:read` | — |
-| Outlet | `outlets:read` | — |
-| OutletProductTax, Tax | `taxes:read` | `taxes:write` |
-| PaymentType | `payment_types:read` | — |
-| PriceBook, PriceBookProduct | `products:read:price_books` | `products:write:price_books` |
-| Product | `products:read` | `products:write` |
-| Register | `registers:read` | — |
-| Sale | `sales:read` | `sales:write` |
-| Supplier | `suppliers:read` | `suppliers:write` |
-| User | `users:read` | `users:write` |
-| Webhook | `webhooks` | `webhooks` |
-
-See [Lightspeed scope documentation](https://x-series-api.lightspeedhq.com/docs/scopes) for the full list.
-
-## Advanced Usage
-
-### Custom Request Parameters
-
-All methods accept a params hash:
-
-```ruby
-# Filter products
-active_products = Lightspeed::Product.all(active: true)
-
-# Pagination with filters
-deleted_products = Lightspeed::Product.auto_paginate_v2(deleted: true)
-
-# Custom connection
-products = Lightspeed::Product.all(connection: custom_connection)
-```
-
-### API Versioning
-
-Resources automatically use the correct API version:
-
-```ruby
-# Most resources use v2.0 API
-Lightspeed::Product.all  # => GET /api/2.0/products
-
-# Some resources use v0.9 for backward compatibility
-Lightspeed::Webhook.all  # => GET /api/webhooks (v0.9)
-
-# Explicit version methods when needed
-Lightspeed::Product.find_v0_9(id)  # Use v0.9 endpoint
-```
-
-Set `config.api_version` to use one of Lightspeed's [dated versions](https://x-series-api.lightspeedhq.com/docs/versioning-strategy) instead of 2.0:
-
-```ruby
-Lightspeed.configure { |config| config.api_version = '2026-07' }
-Lightspeed::Product.all  # => GET /api/2026-07/products
-```
-
-A connection built from its own `Lightspeed::Config` can set a different `api_version`; otherwise it uses the global one. Paths you build yourself with `path.build(id)` use the global version.
-
-#### What `api_version` changes
-
-> **Setting `api_version` does not change every call.** It applies to the standard actions. Methods with a fixed path keep using the older API.
+> **Setting `api_version` does not change every call.** Some methods have a fixed path and keep using the older API.
 
 With `config.api_version = '2026-07'`:
 
@@ -436,77 +63,111 @@ With `config.api_version = '2026-07'`:
 These are not switched automatically because the dated API can need a different HTTP method, path or data for the same task. To update a product through the dated API, call `put` with a built path:
 
 ```ruby
-Lightspeed::Product.put(Lightspeed::Product.path.build(id), params)  # => PUT /api/2026-07/products/{id}
+Lightspeed::Product.put(Lightspeed::Product.path.build('product-id'), common: { name: 'New name' })
 ```
 
-## Performance & Optimization
+## Pagination
 
-This gem includes several performance optimizations:
-
-- **Frozen string literals** - Reduces memory allocations by ~5-10%
-- **Efficient pagination** - Cursor-based pagination prevents loading large datasets into memory
-- **Connection reuse** - HTTP connection pooling via Faraday
-- **Automatic retry** - Exponential backoff prevents wasted requests
-
-## Configuration Options
+`all` returns one page. To get the rest:
 
 ```ruby
-Lightspeed.configure do |config|
-  # Required
-  config.domain_prefix = 'your-store'   # Your Lightspeed store name
-  config.access_token = 'your-token'     # OAuth access token
+# One page at a time. Best for large stores.
+Lightspeed::Product.each_page_v2 do |products|
+  products.each { |product| puts product[:name] }
+end
 
-  # Recommended — required for new OAuth connections from 1 June 2026
-  config.scopes = ["products:read", "sales:read"]  # Array or space-delimited string
+# Every record in one array, all held in memory.
+Lightspeed::Customer.auto_paginate_v2
+```
 
-  # Optional
-  config.api_version = '2026-07'         # Dated API version (default: 2.0)
-  config.request_type = :json            # Request format (default: :json)
-  # config.request_type = :url_encoded   # For webhooks
-  config.adapter = :net_http_persistent  # Faraday adapter (default: Faraday.default_adapter)
-                                         # Add the adapter's gem to your Gemfile
+Both accept the same filters as `all`, such as `deleted: true`.
 
-  # Note: Timeout, retry, and other connection settings are
-  # configured automatically with sensible defaults
+## Errors and retries
+
+```ruby
+begin
+  Lightspeed::Product.find('product-id')
+rescue Lightspeed::NotFound
+  puts 'No such product'
+rescue Lightspeed::TooManyRequests => e
+  puts "Rate limited, try again in #{e.response_headers[:retry_after]} seconds"
+rescue Lightspeed::HttpError => e # any other API or connection error
+  puts e.message                  # readable text
+  puts e.response_headers         # the parsed error body
 end
 ```
 
-Default connection settings:
-- Timeout: 120 seconds
-- Retry: 3 attempts with exponential backoff
-- Rate limit handling: Automatic with `Retry-After` header support
-- Adapter: `Faraday.default_adapter` (plain `net_http`, which opens a new connection per request). Setting `config.adapter = :net_http_persistent` (from the `faraday-net_http_persistent` gem) reuses connections, saving the TCP/TLS handshake on every call after the first
+| Error | When |
+|---|---|
+| `BadRequest`, `Unauthorized`, `Forbidden`, `NotFound` | 400, 401, 403, 404 |
+| `UnprocessableEntity` | 422, such as a validation error |
+| `TooManyRequests` | 429, after retrying |
+| `InternalServerError`, `ServiceUnavailable` | 500, 503 |
+| `ConnectionError` | No response: timeout, dropped connection, DNS or TLS failure |
+
+All of them inherit from `Lightspeed::HttpError`. The rest are in [exception.rb](lib/lightspeed/exception.rb).
+
+Requests are retried up to 3 times after a 429 or 503, waiting as long as the `Retry-After` header asks. **A `POST` is not retried after a 503**, because it may have gone through and a second one could create a duplicate sale. Check before you resend it.
+
+## Multiple stores and threads
+
+`Lightspeed.configure` sets one global connection. For more than one store, or in threaded code, build a connection for each store or thread and pass it to the call:
+
+```ruby
+connection = Lightspeed::Connection.build(
+  Lightspeed::Config.new(domain_prefix: 'other-store', access_token: 'token', api_version: '2026-07')
+)
+
+Lightspeed::Product.all(connection: connection)
+Lightspeed::Sale.auto_paginate_v2(connection: connection)
+```
+
+Without its own `api_version`, a connection uses the global one.
+
+## OAuth and scopes
+
+```ruby
+auth = Lightspeed::Oauth2::AuthCode.new('your-store', 'client-id', 'client-secret', 'https://example.com/callback')
+
+auth.authorize_url(scopes: %w[products:read sales:read]) # send the user here
+
+token = auth.token_from_code('code-from-callback')
+token = auth.refresh_token(token.token, token.refresh_token) # save the new refresh token each time
+```
+
+Lightspeed requires scopes for OAuth connections. If you also list them in `config.scopes`, the gem raises `Lightspeed::ScopeError` before sending a request that needs one you left out. See [scopes by resource](docs/scopes.md).
+
+## Configuration
+
+| Setting | Default | Notes |
+|---|---|---|
+| `domain_prefix` | `ENV['LIGHTSPEED_DOMAIN_PREFIX']` | Your store's subdomain |
+| `access_token` | `ENV['LIGHTSPEED_ACCESS_TOKEN']` | OAuth or personal token |
+| `api_version` | `2.0` | See [API versions](#api-versions) |
+| `scopes` | none | Array or space-separated string. Turns on scope checks |
+| `adapter` | `Faraday.default_adapter` | `:net_http_persistent` reuses connections. Add the `faraday-net_http_persistent` gem to use it |
+
+Requests time out after 120 seconds.
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
-
-To install this gem onto your local machine, run `bundle exec rake install`.
-
-### Running Tests
-
 ```bash
-bundle exec rspec
+bin/setup            # install dependencies
+bundle exec rspec    # run the tests; coverage goes to coverage/index.html
+bin/console          # try the gem in IRB
 ```
 
-### Test Coverage
+[Bug reports](https://github.com/gbs4ever/lightspeed-x-ruby/issues) and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-```bash
-bundle exec rspec
-# See coverage report in coverage/index.html
-```
+## Credits
 
-## Contributing
+**Full credit goes first to [Yurkiv Misha](https://github.com/coaxsoft/vend-ruby-v2), who created the original gem.** Yurkiv designed and built Vend Ruby v2, and its structure is still the foundation of this library: the resource classes, the request handling and the OAuth support. Thank you, Yurkiv.
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/gbs4ever/lightspeed-x-ruby. Report bugs on the [Issues page](https://github.com/gbs4ever/lightspeed-x-ruby/issues). This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
+Later work built on that foundation:
+
+- **James Stewart** [updated and renamed the gem](https://github.com/jystewart/lightspeed-retail-ruby) for Lightspeed Retail, adding cursor pagination, retries and OAuth scopes. This repository is forked from that version.
+- **[gbs4ever](https://github.com/gbs4ever)** maintains [this fork](https://github.com/gbs4ever/lightspeed-x-ruby), adding dated API versions, better error handling and Hashie 6 support.
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](http://opensource.org/licenses/MIT).
-
-## Resources
-
-- [API Documentation](https://x-series-api.lightspeedhq.com/)
-- [Pagination Guide](https://x-series-api.lightspeedhq.com/docs/pagination)
-- [Rate Limiting](https://x-series-api.lightspeedhq.com/docs/rate_limiting)
-- [OAuth2 Setup](https://x-series-api.lightspeedhq.com/docs/authorization)
+[MIT](LICENSE.txt)
